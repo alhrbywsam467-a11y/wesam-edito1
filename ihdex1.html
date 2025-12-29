@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Wesam Multi-Language Editor</title>
+    <style>
+        /* التنسيقات العامة */
+        * { box-sizing: border-box; }
+        html, body { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            background: #1e1e1e; color: #d4d4d4; 
+            font-family: 'Segoe UI', sans-serif; overflow: hidden;
+        }
+        .app-container { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+        
+        /* منطقة العمل */
+        .content-area { flex: 1; display: flex; overflow: hidden; }
+        
+        /* منطقة المحررات الثلاثة */
+        .editors-container { 
+            flex: 1; display: flex; flex-direction: column; 
+            border-left: 1px solid #3c3c3c; gap: 2px; background: #252526;
+        }
+        
+        .editor-box { flex: 1; display: flex; flex-direction: column; background: #1e1e1e; }
+        
+        .pane-title { 
+            background: #2d2d2d; padding: 5px 15px; font-size: 11px; 
+            color: #007acc; border-bottom: 1px solid #3c3c3c;
+            font-weight: bold; text-transform: uppercase;
+        }
+
+        textarea { 
+            flex: 1; background: #1e1e1e; color: #9cdcfe; 
+            padding: 10px; font-family: 'Consolas', monospace; 
+            font-size: 14px; border: none; outline: none; resize: none; 
+        }
+
+        /* لون مميز لكل لغة */
+        .title-html { color: #e34c26; }
+        .title-css { color: #264de4; }
+        .title-js { color: #f7df1e; }
+
+        /* منطقة المعاينة */
+        .preview-pane { flex: 1; background: white; display: flex; flex-direction: column; }
+        iframe { flex: 1; border: none; width: 100%; height: 100%; background: white; }
+
+        .status-bar { height: 25px; background: #007acc; color: white; font-size: 12px; display: flex; align-items: center; padding: 0 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="content-area">
+            <div class="editors-container">
+                <div class="editor-box">
+                    <div class="pane-title title-html">HTML (الهيكل)</div>
+                    <textarea id="html-code" placeholder="اكتب كود HTML هنا..." spellcheck="false"></textarea>
+                </div>
+                <div class="editor-box">
+                    <div class="pane-title title-css">CSS (التصميم)</div>
+                    <textarea id="css-code" placeholder="body { background: gray; } ..." spellcheck="false"></textarea>
+                </div>
+                <div class="editor-box">
+                    <div class="pane-title title-js">JavaScript (التفاعل)</div>
+                    <textarea id="js-code" placeholder="alert('مرحباً'); ..." spellcheck="false"></textarea>
+                </div>
+            </div>
+
+            <div class="preview-pane">
+                <div class="pane-title" style="background:#f3f3f3; color:#333;">Live Preview (النتيجة)</div>
+                <iframe id="wesam-result"></iframe>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            Wesam Editor Pro | HTML - CSS - JS Support
+        </div>
+    </div>
+
+    <script>
+        const htmlInput = document.getElementById('html-code');
+        const cssInput = document.getElementById('css-code');
+        const jsInput = document.getElementById('js-code');
+        const output = document.getElementById('wesam-result');
+
+        function updatePreview() {
+            const html = htmlInput.value;
+            const css = `<style>${cssInput.value}</style>`;
+            const js = `<script>${jsInput.value}<\/script>`; // تم إضافة الهروب لعلامة السكريبت
+
+            const combinedCode = `
+                ${html}
+                ${css}
+                ${js}
+            `;
+
+            const doc = output.contentWindow.document;
+            doc.open();
+            doc.write(combinedCode);
+            doc.close();
+
+            // حفظ الأكواد في المتصفح
+            localStorage.setItem('wesam_html', html);
+            localStorage.setItem('wesam_css', cssInput.value);
+            localStorage.setItem('wesam_js', jsInput.value);
+        }
+
+        // إضافة مستمع للأحداث لكل المحررات
+        [htmlInput, cssInput, jsInput].forEach(el => {
+            el.addEventListener('input', updatePreview);
+        });
+
+        // تحميل الأكواد المحفوظة عند فتح الصفحة
+        window.onload = () => {
+            htmlInput.value = localStorage.getItem('wesam_html') || "<h1>مرحباً بك</h1>\n<button onclick='greet()'>اضغط هنا</button>";
+            cssInput.value = localStorage.getItem('wesam_css') || "h1 { color: #007acc; }\nbutton { padding: 10px; cursor: pointer; }";
+            jsInput.value = localStorage.getItem('wesam_js') || "function greet() {\n  alert('مرحباً من وسام!');\n}";
+            
+            updatePreview();
+        };
+    </script>
+</body>
+</htm
